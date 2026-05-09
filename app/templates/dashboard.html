@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Dashboard - AB Hospital</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body {
+            background: linear-gradient(135deg, #d4e8f0 0%, #e8f4f8 100%);
+            min-height: 100vh;
+        }
+        .dashboard-header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(94, 179, 199, 0.1);
+        }
+        .dashboard-header h1 {
+            color: #5eb3c7;
+            font-size: 36px;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        .dashboard-header p {
+            color: #999;
+            margin: 0;
+        }
+        .section-heading {
+            font-size: 22px;
+            font-weight: 700;
+            color: #5eb3c7;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid #d4e8f0;
+        }
+        .form-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(94, 179, 199, 0.08);
+            margin-bottom: 30px;
+        }
+        .form-group label {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+        .form-control, .form-select {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 12px 15px;
+            transition: all 0.3s ease;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #5eb3c7;
+            box-shadow: 0 0 0 0.2rem rgba(94, 179, 199, 0.25);
+        }
+        .btn-submit {
+            background-color: #5eb3c7;
+            color: white;
+            font-weight: 600;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+        .btn-submit:hover {
+            background-color: #4a9db5;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(94, 179, 199, 0.3);
+            color: white;
+        }
+        .patients-list {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(94, 179, 199, 0.08);
+        }
+        .patient-card {
+            padding: 20px;
+            border-left: 4px solid #5eb3c7;
+            background: #f9fafb;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .patient-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(94, 179, 199, 0.1);
+        }
+        .patient-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+        .patient-info {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 12px;
+        }
+        .patient-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .patient-actions a {
+            font-size: 13px;
+            padding: 8px 15px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .view-btn {
+            background-color: #5eb3c7;
+            color: white;
+        }
+        .view-btn:hover {
+            background-color: #4a9db5;
+            color: white;
+        }
+        .no-patients {
+            text-align: center;
+            padding: 30px;
+            color: #999;
+        }
+        .no-patients p {
+            font-size: 16px;
+            margin-bottom: 0;
+        }
+        .logout-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-lg py-4">
+        <!-- Logout Button -->
+        <a href="{{ url_for('main.logout') }}" class="btn btn-outline-danger logout-btn">Logout</a>
+
+        <!-- Dashboard Header -->
+        <div class="dashboard-header">
+            <h1>👨‍⚕️ Doctor Dashboard</h1>
+            <p>Welcome, <strong>{{ current_user.username }}</strong> | Manage patient records and analysis</p>
+        </div>
+
+        <!-- Add Patient Form -->
+        <div class="form-card">
+            <h2 class="section-heading">📋 Add New Patient Record</h2>
+            
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" enctype="multipart/form-data">
+                {{ form.hidden_tag() }}
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <!-- Patient Name -->
+                        <div class="form-group mb-3">
+                            {{ form.name.label(class="form-label") }}
+                            {% if form.name.errors %}
+                                {{ form.name(class="form-control is-invalid") }}
+                                <div class="invalid-feedback">{{ form.name.errors[0] }}</div>
+                            {% else %}
+                                {{ form.name(class="form-control", placeholder="Full Name") }}
+                            {% endif %}
+                        </div>
+
+                        <!-- Age -->
+                        <div class="form-group mb-3">
+                            {{ form.age.label(class="form-label") }}
+                            {% if form.age.errors %}
+                                {{ form.age(class="form-control is-invalid") }}
+                                <div class="invalid-feedback">{{ form.age.errors[0] }}</div>
+                            {% else %}
+                                {{ form.age(class="form-control", placeholder="Age", type="number") }}
+                            {% endif %}
+                        </div>
+
+                        <!-- Gender -->
+                        <div class="form-group mb-3">
+                            {{ form.gender.label(class="form-label") }}
+                            {% if form.gender.errors %}
+                                {{ form.gender(class="form-select is-invalid") }}
+                                <div class="invalid-feedback">{{ form.gender.errors[0] }}</div>
+                            {% else %}
+                                {{ form.gender(class="form-select") }}
+                            {% endif %}
+                        </div>
+
+                        <!-- Blood Type -->
+                        <div class="form-group mb-3">
+                            {{ form.blood_type.label(class="form-label") }}
+                            {% if form.blood_type.errors %}
+                                {{ form.blood_type(class="form-select is-invalid") }}
+                                <div class="invalid-feedback">{{ form.blood_type.errors[0] }}</div>
+                            {% else %}
+                                {{ form.blood_type(class="form-select") }}
+                            {% endif %}
+                        </div>
+
+                        <!-- Contact Number -->
+                        <div class="form-group mb-3">
+                            {{ form.contact_number.label(class="form-label") }}
+                            {% if form.contact_number.errors %}
+                                {{ form.contact_number(class="form-control is-invalid", placeholder="Contact number") }}
+                                <div class="invalid-feedback">{{ form.contact_number.errors[0] }}</div>
+                            {% else %}
+                                {{ form.contact_number(class="form-control", placeholder="Contact number") }}
+                            {% endif %}
+                        </div>
+
+                        <!-- Email -->
+                        <div class="form-group mb-3">
+                            {{ form.email.label(class="form-label") }}
+                            {% if form.email.errors %}
+                                {{ form.email(class="form-control is-invalid", placeholder="name@example.com", type="email") }}
+                                <div class="invalid-feedback">{{ form.email.errors[0] }}</div>
+                            {% else %}
+                                {{ form.email(class="form-control", placeholder="name@example.com", type="email") }}
+                            {% endif %}
+                        </div>
+
+                        <!-- Height -->
+                        <div class="form-group mb-3">
+                            {{ form.height.label(class="form-label") }}
+                            {% if form.height.errors %}
+                                {{ form.height(class="form-control is-invalid") }}
+                                <div class="invalid-feedback">{{ form.height.errors[0] }}</div>
+                            {% else %}
+                                {{ form.height(class="form-control", placeholder="Height (cm)", type="number") }}
+                            {% endif %}
+                        </div>
+
+                        <!-- Weight -->
+                        <div class="form-group mb-3">
+                            {{ form.weight.label(class="form-label") }}
+                            {% if form.weight.errors %}
+                                {{ form.weight(class="form-control is-invalid") }}
+                                <div class="invalid-feedback">{{ form.weight.errors[0] }}</div>
+                            {% else %}
+                                {{ form.weight(class="form-control", placeholder="Weight (kg)", type="number") }}
+                            {% endif %}
+                        </div>
+
+                        <!-- Symptoms -->
+                        <div class="form-group mb-3">
+                            {{ form.symptoms.label(class="form-label") }}
+                            {% if form.symptoms.errors %}
+                                {{ form.symptoms(class="form-control is-invalid", rows=3, placeholder="Describe symptoms...") }}
+                                <div class="invalid-feedback">{{ form.symptoms.errors[0] }}</div>
+                            {% else %}
+                                {{ form.symptoms(class="form-control", rows=3, placeholder="Describe symptoms...") }}
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <!-- Diagnosed Disease -->
+                        <div class="form-group mb-3">
+                            {{ form.diagnosed_disease.label(class="form-label") }}
+                            {% if form.diagnosed_disease.errors %}
+                                {{ form.diagnosed_disease(class="form-control is-invalid") }}
+                                <div class="invalid-feedback">{{ form.diagnosed_disease.errors[0] }}</div>
+                            {% else %}
+                                {{ form.diagnosed_disease(class="form-control", placeholder="Optional: enter suspected disease") }}
+                            {% endif %}
+                        </div>
+
+                        <!-- Medical History -->
+                        <div class="form-group mb-3">
+                            {{ form.medical_history.label(class="form-label") }}
+                            {{ form.medical_history(class="form-control", rows=3, placeholder="Previous conditions...") }}
+                        </div>
+
+                        <!-- Previous Treatments -->
+                        <div class="form-group mb-3">
+                            {{ form.previous_treatments.label(class="form-label") }}
+                            {{ form.previous_treatments(class="form-control", rows=3, placeholder="Previous treatments...") }}
+                        </div>
+
+                        <!-- Allergies -->
+                        <div class="form-group mb-3">
+                            {{ form.allergies.label(class="form-label") }}
+                            {{ form.allergies(class="form-control", placeholder="Known allergies...") }}
+                        </div>
+
+                        <!-- Duration -->
+                        <div class="form-group mb-3">
+                            {{ form.duration.label(class="form-label") }}
+                            {{ form.duration(class="form-control", placeholder="Duration of illness...") }}
+                        </div>
+
+                        <!-- Blood Pressure -->
+                        <div class="form-group mb-3">
+                            {{ form.blood_pressure.label(class="form-label") }}
+                            {% if form.blood_pressure.errors %}
+                                {{ form.blood_pressure(class="form-control is-invalid", placeholder="e.g. 120/80 mmHg") }}
+                                <div class="invalid-feedback">{{ form.blood_pressure.errors[0] }}</div>
+                            {% else %}
+                                {{ form.blood_pressure(class="form-control", placeholder="e.g. 120/80 mmHg") }}
+                            {% endif %}
+                        </div>
+
+                        <!-- Heart Rate -->
+                        <div class="form-group mb-3">
+                            {{ form.heart_rate.label(class="form-label") }}
+                            {% if form.heart_rate.errors %}
+                                {{ form.heart_rate(class="form-control is-invalid", placeholder="Heart rate", type="number") }}
+                                <div class="invalid-feedback">{{ form.heart_rate.errors[0] }}</div>
+                            {% else %}
+                                {{ form.heart_rate(class="form-control", placeholder="Heart rate", type="number") }}
+                            {% endif %}
+                        </div>
+
+                        <!-- Medical Report -->
+                        <div class="form-group mb-3">
+                            {{ form.report.label(class="form-label") }}
+                            {{ form.report(class="form-control") }}
+                            <small class="form-text text-muted">Upload medical reports or scans (PDF, JPG, PNG)</small>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-submit">Analyze Patient & Submit</button>
+            </form>
+        </div>
+
+        <!-- Patient Records List -->
+        <div class="patients-list">
+            <h2 class="section-heading">📊 Patient Records</h2>
+            
+            {% if current_user.records %}
+                <div class="patient-records">
+                    {% for patient in current_user.records | reverse %}
+                        <div class="patient-card">
+                            <div class="patient-name">{{ patient.name }}</div>
+                            <div class="patient-info">
+                                <span>🎂 Age: <strong>{{ patient.age }}</strong></span> | 
+                                <span>⚧ Gender: <strong>{{ patient.gender }}</strong></span> | 
+                                <span>📅 Added: <strong>{{ patient.created_at.strftime('%b %d, %Y') }}</strong></span>
+                            </div>
+                            <div class="patient-actions">
+                                <a href="{{ url_for('main.patient_details', patient_id=patient.id) }}" class="view-btn">View Details</a>
+                                {% if patient.analysis_result %}
+                                    <a href="{{ url_for('main.download_report', record_id=patient.id) }}" class="view-btn" style="background-color: #28a745;">Download Report</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="no-patients">
+                    <p>No patient records yet. Start by adding a new patient above!</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

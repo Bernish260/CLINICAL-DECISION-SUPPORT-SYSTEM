@@ -1,0 +1,185 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Details - AB Hospital</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .back-button {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 10px 20px;
+            background-color: #5eb3c7;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        .back-button:hover {
+            background-color: #4a9db5;
+            transform: translateY(-2px);
+        }
+        .back-button:visited {
+            color: white;
+        }
+        .top-actions {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+        .edit-button {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 10px 20px;
+            background-color: #4a9db5;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        .edit-button:hover {
+            background-color: #3e8aa0;
+            transform: translateY(-2px);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="patient-container">
+        <!-- Back Button -->
+        <div class="top-actions">
+            <a href="{{ url_for('main.dashboard') }}" class="back-button">← Back to Dashboard</a>
+            <a href="{{ url_for('main.edit_patient', patient_id=patient.id) }}" class="edit-button">Update Record</a>
+        </div>
+
+        <!-- Patient Header Section -->
+        <div class="patient-header" style="max-width: 1400px; margin: 0 auto;">
+            <h1>{{ patient.name }}</h1>
+            <p>Patient ID: <strong>{{ patient.id }}</strong> | Last Updated: {{ patient.last_updated if patient.last_updated else 'N/A' }}</p>
+        </div>
+
+        <!-- Patient Information Sections Grid -->
+        <div class="patient-sections">
+            
+            <!-- Personal Information Card -->
+            <div class="section-card">
+                <h3 class="section-title">👤 Personal Information</h3>
+                <div class="field-group">
+                    <span class="field-label">Full Name</span>
+                    <span class="field-value">{{ patient.name }}</span>
+                </div>
+                <div class="field-group">
+                    <span class="field-label">Age</span>
+                    <span class="field-value">{{ patient.age }} years</span>
+                </div>
+                <div class="field-group">
+                    <span class="field-label">Gender</span>
+                    <span class="field-value">{{ patient.gender }}</span>
+                </div>
+                <div class="field-group">
+                    <span class="field-label">Blood Type</span>
+                    <span class="field-value">{{ patient.blood_type if patient.blood_type else 'Not specified' }}</span>
+                </div>
+                <div class="field-group">
+                    <span class="field-label">Contact Number</span>
+                    <span class="field-value">{{ patient.contact_number if patient.contact_number else 'N/A' }}</span>
+                </div>
+                <div class="field-group">
+                    <span class="field-label">Email</span>
+                    <span class="field-value">{{ patient.email if patient.email else 'N/A' }}</span>
+                </div>
+            </div>
+
+            <!-- Medical History Card -->
+            <div class="section-card">
+                <h3 class="section-title">📋 Medical History</h3>
+                {% if patient.medical_history %}
+                    <div class="field-group">
+                        <span class="field-label">Previous Conditions</span>
+                        <span class="field-value">{{ patient.medical_history }}</span>
+                    </div>
+                {% else %}
+                    <div class="field-group">
+                        <span class="field-value">No medical history recorded</span>
+                    </div>
+                {% endif %}
+                <div class="field-group">
+                    <span class="field-label">Current Medications</span>
+                    <span class="field-value">{{ patient.medications if patient.medications else 'None recorded' }}</span>
+                </div>
+                <div class="field-group">
+                    <span class="field-label">Surgeries</span>
+                    <span class="field-value">{{ patient.surgeries if patient.surgeries else 'None recorded' }}</span>
+                </div>
+            </div>
+
+            <!-- Physical Measurements Card -->
+            <div class="section-card">
+                <h3 class="section-title">📊 Physical Measurements</h3>
+                <div class="two-column">
+                    <div>
+                        <div class="field-label">Height</div>
+                        <div class="field-value">{{ patient.height if patient.height else 'N/A' }} cm</div>
+                    </div>
+                    <div>
+                        <div class="field-label">Weight</div>
+                        <div class="field-value">{{ patient.weight if patient.weight else 'N/A' }} kg</div>
+                    </div>
+                </div>
+                <div class="field-group">
+                    <span class="field-label">BMI</span>
+                    <span class="field-value">{{ patient.bmi if patient.bmi else 'N/A' }}</span>
+                </div>
+                <div class="two-column">
+                    <div>
+                        <div class="field-label">Blood Pressure</div>
+                        <div class="field-value">{{ patient.blood_pressure if patient.blood_pressure else 'N/A' }}</div>
+                    </div>
+                    <div>
+                        <div class="field-label">Heart Rate</div>
+                        <div class="field-value">{{ patient.heart_rate if patient.heart_rate else 'N/A' }} bpm</div>
+                    </div>
+                </div>
+                <div class="field-group">
+                    <span class="field-label">Temperature</span>
+                    <span class="field-value">{{ patient.temperature if patient.temperature else 'N/A' }}°C</span>
+                </div>
+            </div>
+
+            <!-- Allergies & Symptoms Card -->
+            <div class="section-card">
+                <h3 class="section-title">⚠️ Allergies & Symptoms</h3>
+                <div class="field-group">
+                    <span class="field-label">Known Allergies</span>
+                    <span class="field-value">{{ patient.allergies if patient.allergies else 'No known allergies' }}</span>
+                </div>
+                <div class="field-group">
+                    <span class="field-label">Current Symptoms</span>
+                    <span class="field-value">{{ patient.symptoms if patient.symptoms else 'None reported' }}</span>
+                </div>
+                <div class="field-group">
+                    <span class="field-label">Last Checkup</span>
+                    <span class="field-value">{{ patient.last_checkup if patient.last_checkup else 'No record' }}</span>
+                </div>
+            </div>
+
+            <!-- Additional Notes Card -->
+            <div class="section-card">
+                <h3 class="section-title">📝 Notes</h3>
+                <div class="field-group">
+                    <span class="field-value">{{ patient.notes if patient.notes else 'No additional notes' }}</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"><\/script>
+</body>
+</html>

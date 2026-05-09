@@ -1,0 +1,14 @@
+<svg width="360" height="240" viewBox="0 0 360 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="20" y="40" width="320" height="180" rx="20" fill="#eef6ff" stroke="#5a9cff" stroke-width="6"/>
+  <rect x="90" y="70" width="60" height="40" rx="10" fill="#5a9cff"/>
+  <rect x="210" y="70" width="60" height="40" rx="10" fill="#5a9cff"/>
+  <rect x="60" y="140" width="70" height="80" rx="10" fill="#ffffff" stroke="#5a9cff" stroke-width="4"/>
+  <rect x="160" y="120" width="40" height="100" rx="10" fill="#ffffff" stroke="#5a9cff" stroke-width="4"/>
+  <rect x="240" y="140" width="70" height="80" rx="10" fill="#ffffff" stroke="#5a9cff" stroke-width="4"/>
+  <rect x="120" y="140" width="120" height="70" rx="10" fill="#5a9cff" opacity="0.2"/>
+  <path d="M170 70H190V90H210V110H190V130H170V110H150V90H170V70Z" fill="#ff5050"/>
+  <circle cx="190" cy="180" r="14" fill="#ffbd59"/>
+  <path d="M50 230C60 216 88 190 125 190C162 190 187 215 210 220C232 225 262 220 286 220C310 220 320 230 320 230H50Z" fill="#dfeeff"/>
+  <circle cx="120" cy="200" r="10" fill="#5a9cff"/>
+  <circle cx="240" cy="210" r="8" fill="#5a9cff"/>
+</svg>
